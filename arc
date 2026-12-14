@@ -1,0 +1,13 @@
+#!/bin/sh
+# arc — runner for the archive language.
+#
+#   arc FILE [args...]          run FILE on the self-hosted interpreter
+#                               (archive/inter.arc, written in archive)
+#   arc --fast FILE [args...]   run FILE directly on the bootstrap seed
+#                               (faster; same language)
+DIR="$(cd "$(dirname "$0")" && pwd)"
+if [ "$1" = "--fast" ]; then
+    shift
+    exec python3 "$DIR/tools/seed.py" "$@"
+fi
+exec python3 "$DIR/tools/seed.py" --self "$DIR/archive/inter.arc" "$@"
