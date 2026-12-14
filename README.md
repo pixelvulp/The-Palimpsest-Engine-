@@ -11,12 +11,13 @@ Written entirely in **archive**, a self-hosted programming language
 created for this project. Its real interpreter — tokenizer, reader,
 evaluator, environments — is itself written in archive
 (`archive/inter.arc`); the only non-archive layer is a small bootstrap
-seed (`tools/seed.py`) that wakes the self-hosted interpreter up, the
-way a palimpsest needs one page of vellum beneath every layer of ink.
+seed (`tools/seed.adb`, written in Ada) that wakes the self-hosted
+interpreter up, the way a palimpsest needs one page of vellum beneath
+every layer of ink.
 
 ```
                 ┌────────────────────────────────────────────┐
-   Python husk  │  tools/seed.py — the seed: primitives only │
+   Ada seed     │  tools/seed.adb — the seed: primitives only │
                 └─────────────────┬──────────────────────────┘
                                   ▼  wakes up
                 ┌────────────────────────────────────────────┐
@@ -119,10 +120,10 @@ entry-args root-env apply-fn type is-tty error`.
 ```sh
 ./arc program.arc              # self-hosted: archive-on-archive
 ./arc --fast program.arc       # direct on the bootstrap seed
-python3 tools/seed.py --self archive/inter.arc program.arc  # the full chain, explicit
+tools/seed --self archive/inter.arc program.arc  # the full chain, explicit
 ```
 
-The self-hosted mode is the honest one: `tools/seed.py` only provides
+The self-hosted mode is the honest one: `tools/seed` only provides
 primitives and evaluates `archive/inter.arc`, which then builds its own
 global environment, loads `archive/core.arc` into it, and evaluates
 your program *with the archive interpreter that is itself running on
@@ -142,7 +143,8 @@ peeling, recovery, and the seal/unseal roundtrip.
 ## Layout
 
 ```
-tools/seed.py         bootstrap seed (Python, stdlib only)
+tools/seed.adb        bootstrap seed (Ada; compiled by tools/build.sh)
+tools/build.sh        builds tools/seed with gnatmake
 archive/inter.arc     the archive interpreter, in archive
 archive/core.arc      the first library, in archive
 palimpsest/main.arc   the Palimpsest Engine, in archive
@@ -150,4 +152,7 @@ tests/                language checks + engine sessions
 arc, palimpsest.sh    runners
 ```
 
-Requires only Python 3 (stdlib).
+Requires a GNAT Ada compiler (easiest via [Alire](https://alire.ada.dev):
+`alr toolchain --select gnat_native`) to build the seed once —
+`./arc` builds it automatically on first run. Everything above the seed
+is archive.
