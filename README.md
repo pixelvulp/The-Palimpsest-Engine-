@@ -7,17 +7,20 @@ leaves a **spectral trace** rendered as ghost typography, and where the
 archivist narrates what was erased, and when. What was struck out can
 always be pressed back: **recovery is one rite away**.
 
-Written entirely in **archive**, a self-hosted programming language
-created for this project. Its real interpreter — tokenizer, reader,
-evaluator, environments — is itself written in archive
-(`archive/inter.arc`); the only non-archive layer is a small bootstrap
-seed (`tools/seed.adb`, written in Ada) that wakes the self-hosted
-interpreter up, the way a palimpsest needs one page of vellum beneath
-every layer of ink.
+Written entirely in **archive**, a self-hosted programming language,
+and **Ada** ([pixelvulp/Ada](https://github.com/pixelvulp/Ada)) — the
+self-hosting language that compiles herself to native x86-64 ELF. The
+archive interpreter — tokenizer, reader, evaluator, environments — is
+itself written in archive (`archive/inter.arc`); the only layer beneath
+is a small bootstrap seed (`tools/seed.ada`, written in Ada) that wakes
+the self-hosted interpreter up, the way a palimpsest needs one page of
+vellum beneath every layer of ink. A language that preserves versions
+of forgetting deserves a seed grown in a language that compiles
+itself.
 
 ```
                 ┌────────────────────────────────────────────┐
-   Ada seed     │  tools/seed.adb — the seed: primitives only │
+   Ada seed     │  tools/seed.ada — the seed: primitives only │
                 └─────────────────┬──────────────────────────┘
                                   ▼  wakes up
                 ┌────────────────────────────────────────────┐
@@ -143,8 +146,8 @@ peeling, recovery, and the seal/unseal roundtrip.
 ## Layout
 
 ```
-tools/seed.adb        bootstrap seed (Ada; compiled by tools/build.sh)
-tools/build.sh        builds tools/seed with gnatmake
+tools/seed.ada        bootstrap seed (Ada; compiled by tools/build.sh)
+tools/build.sh        builds tools/seed with the Ada compiler
 archive/inter.arc     the archive interpreter, in archive
 archive/core.arc      the first library, in archive
 palimpsest/main.arc   the Palimpsest Engine, in archive
@@ -152,7 +155,9 @@ tests/                language checks + engine sessions
 arc, palimpsest.sh    runners
 ```
 
-Requires a GNAT Ada compiler (easiest via [Alire](https://alire.ada.dev):
-`alr toolchain --select gnat_native`) to build the seed once —
-`./arc` builds it automatically on first run. Everything above the seed
-is archive.
+Requires the **Ada** compiler ([pixelvulp/Ada](https://github.com/pixelvulp/Ada))
+to build the seed once — clone it, `make`, and either put its `./ada` on
+`PATH`, set `$ADA` to it, or leave the checkout at `../Ada` — `./arc`
+builds the seed automatically on first run. Everything above the seed
+is archive, and the seed itself is Ada: the whole stack is two
+self-hosted languages, nothing else.

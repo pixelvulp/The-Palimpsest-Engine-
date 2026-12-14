@@ -1,28 +1,33 @@
 #!/bin/sh
-# build.sh -- compile the Ada seed (tools/seed.adb -> tools/seed).
-#
-# Locates gnatmake on PATH first, then in an Alire toolchain install
-# (~/.local/share/alire/toolchains/gnat_native_*/bin).
+# build.sh -- compile the bootstrap seed (tools/seed.ada -> tools/seed)
+# with the Ada compiler: https://github.com/pixelvulp/Ada
 set -e
 DIR="$(cd "$(dirname "$0")" && pwd)"
 
-GNATMAKE="$(command -v gnatmake 2>/dev/null || true)"
-if [ -z "$GNATMAKE" ]; then
-    for d in "$HOME"/.local/share/alire/toolchains/gnat_native_*/bin; do
-        if [ -x "$d/gnatmake" ]; then
-            GNATMAKE="$d/gnatmake"
-            break
+find_ada() {
+    if [ -n "${ADA:-}" ] && [ -x "$ADA" ]; then
+        echo "$ADA"
+        return 0
+    fi
+    if command -v ada >/dev/null 2>&1; then
+        command -v ada
+        return 0
+    fi
+    for c in "$DIR/../../Ada/ada" "$HOME/Ada/ada" "$DIR/ada"; do
+        if [ -x "$c" ]; then
+            echo "$c"
+            return 0
         fi
     done
-fi
+    return 1
+}
 
-if [ -z "$GNATMAKE" ]; then
-    echo "build.sh: gnatmake not found." >&2
-    echo "  install a GNAT toolchain, e.g. via Alire:" >&2
-    echo "    alr toolchain --select gnat_native" >&2
+if ! ADAC="$(find_ada)"; then
+    echo "build.sh: the Ada compiler was not found." >&2
+    echo "  clone https://github.com/pixelvulp/Ada, run make," >&2
+    echo "  then set \$ADA to its ./ada binary (or put ada on PATH)." >&2
     exit 1
 fi
 
-mkdir -p "$DIR/.build"
-"$GNATMAKE" -q -D "$DIR/.build" -o "$DIR/seed" "$DIR/seed.adb"
+"$ADAC" "$DIR/seed.ada" "$DIR/seed"
 echo "built $DIR/seed"

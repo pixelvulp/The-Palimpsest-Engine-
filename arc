@@ -9,6 +9,7 @@ DIR="$(cd "$(dirname "$0")" && pwd)"
 if [ ! -x "$DIR/tools/seed" ]; then
     "$DIR/tools/build.sh" >&2
 fi
+ulimit -s unlimited 2>/dev/null
 if [ "$1" = "--fast" ]; then
     shift
     exec "$DIR/tools/seed" "$@"
